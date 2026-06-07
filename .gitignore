@@ -3,3 +3,4 @@
 .RData
 .Ruserdata
 inst/extdata/train.csv
+.DS_Store
