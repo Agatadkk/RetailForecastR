@@ -1,0 +1,211 @@
+---
+title: "RetailForecastR: Retail Sales Analysis and Forecasting"
+author:
+  - "Agata Delibes-Kozicka"
+  - "Valentina Tortosa"
+  - "Ala Sabała"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+# Executive Summary
+
+The objective of this project was to develop an R package capable of transforming raw retail sales data into actionable business insights. The resulting package, RetailForecastR, integrates data validation, cleaning, exploratory analysis, management reporting and forecasting within a single analytical workflow.
+
+The analysis revealed substantial differences in sales performance across stores and product categories. Store 44 generated more than 1.28 million in sales, almost nine times more than Store 32, the weakest-performing location. The fastest-growing category was SCHOOL AND OFFICE SUPPLIES, which increased by approximately 2443%, while HOME APPLIANCES experienced the largest decline, with sales decreasing by 57.1%. Promotional activity was strongly associated with higher sales performance. Average sales during promotional periods reached approximately 1,021 units, compared with only 60 units during non-promotional periods. Forecasting results further demonstrated stable demand patterns and recurring weekly seasonality.
+
+# Introduction
+
+Retail businesses generate large volumes of transactional data every day. Although these data contain valuable information, converting them into practical business knowledge remains a challenge. Managers require tools that support performance evaluation, trend identification and future planning.
+The purpose of this project was to develop a reusable analytical framework capable of supporting decisions in retail environments. To achieve this objective, the RetailForecastR package was developed using the Store Sales – Time Series Forecasting dataset available on Kaggle.
+
+# Dataset Description
+
+The analysis is based on the Store Sales – Time Series Forecasting dataset:
+
+https://www.kaggle.com/competitions/store-sales-time-series-forecasting
+
+Three datasets were integrated:
+
+| Dataset             | Description                   |
+| ------------------- | ----------------------------- |
+| train.csv           | Daily sales observations      |
+| stores.csv          | Store characteristics         |
+| holidays_events.csv | Holiday and event information |
+
+The combined dataset contains information about sales transactions, promotional campaigns, store metadata and holiday effects that may influence customer behaviour.
+
+# Data Quality Assessment
+
+Data validation was performed before conducting any analytical procedures.
+
+```{r}
+raport_walidacji$summary
+```
+
+The validation process produced positive results. No missing values, duplicate observations, invalid dates or negative sales values were detected.
+However, the analysis identified 323,814 outliers and 7,128 gaps in the time series. Given the nature of retail operations, many of these observations are likely associated with seasonal peaks, promotions and holiday-related demand rather than data quality issues. Considering the size of the dataset many of these observations likely reflect genuine demand peaks rather than data errors.
+Overall, the dataset was considered suitable for business analysis and forecasting.
+
+# Store Performance Analysis
+
+One of the primary objectives was to identify differences in performance across stores.
+
+## Best Performing Store
+
+```{r}
+podsumowanie$najlepszy_sklep
+```
+
+Store 44, located in Quito (Pichincha), generated total sales exceeding 1.28 million, making it the strongest-performing location within the analysed dataset.
+
+## Lowest Performing Store
+
+```{r}
+podsumowanie$najgorszy_sklep
+```
+
+Store 32, located in Guayaquil (Guayas), generated approximately 145 thousand in sales.
+The best-performing store achieved nearly nine times the sales volume of the weakest location. Such a large difference suggests that local market conditions, store characteristics or customer demographics may significantly influence retail performance.
+
+# Category Performance Analysis
+
+Product categories exhibited considerable variation in both sales volume and growth dynamics.
+
+```{r}
+print(wyniki_quito$wykresy$top_categories)
+```
+
+The category analysis revealed that sales were highly concentrated within a limited number of product families. GROCERY I generated the highest total sales volume, followed by BEVERAGES and PRODUCE. Together, these categories represented a substantial share of overall retail activity.
+
+The fastest-growing category was SCHOOL AND OFFICE SUPPLIES, which increased by approximately 2443% compared with the previous period.
+
+```{r}
+podsumowanie$najszybciej_rosnaca_kategoria
+```
+
+In contrast, HOME APPLIANCES experienced the largest decline, with sales decreasing by 57.1%.
+
+```{r}
+podsumowanie$najwiekszy_spadek_kategoria
+```
+
+These results demonstrate the importance of monitoring category-specific trends rather than relying solely on aggregate sales indicators.
+
+# Sales Trend Analysis
+
+Understanding long-term sales behaviour is essential for evaluating business performance and identifying growth opportunities.
+
+```{r}
+print(wyniki_quito$wykresy$trend)
+```
+
+The trend analysis indicates a gradual increase in sales over the analysed period. Although substantial day-to-day variability is visible, the LOESS trend line suggests long-term growth in overall retail performance.
+
+The package also calculated a range of business metrics supporting more detailed analysis.
+
+```{r}
+head(wyniki_metryk$metryki_agregowane)
+```
+
+For example, within Store 1, the BEVERAGES category generated more than 2.67 million in total sales, while BREAD/BAKERY exceeded 569 thousand. The calculated metrics additionally provide information regarding variability, promotional effectiveness, holiday effects and recent sales trends.
+
+# Promotional Impact Analysis
+
+One of the strongest findings of the project concerns the relationship between promotional activity and sales performance.
+
+```{r}
+print(wyniki_quito$wykresy$promotion_effect)
+```
+
+The distribution of sales values during promotional periods is visibly shifted towards higher levels. This observation supports the numerical results obtained from the management summary.
+
+```{r}
+podsumowanie$efekt_promocji_ostatni
+```
+
+Average sales during promotional periods reached approximately 1,021 units, compared with only 60 units during non-promotional periods. This means that sales observed during promotional campaigns were almost seventeen times higher than those recorded without promotions.
+The results strongly suggest that promotional activity represents one of the most influential factors affecting retail sales performance.
+
+# Emerging Growth Leaders
+
+The analysis also identified stores experiencing the strongest recent growth.
+
+```{r}
+podsumowanie$top5_sklepy_wzrost
+```
+
+Store 25 demonstrated the highest growth rate, increasing sales by approximately 27.7% compared with the previous period.
+Other rapidly growing locations included Stores 36, 20, 40 and 14. These stores may represent examples of successful operational or commercial strategies worthy of further investigation.
+
+# Filtered Regional Analysis
+
+The package supports targeted analyses based on selected filters, locations and product categories.
+
+For demonstration purposes, a dedicated analysis was performed for stores located in Quito between 2015 and 2017.
+
+```{r}
+wyniki_quito$parametry_filtrowania
+```
+
+The analysis generated dedicated trend, category, promotion and seasonality reports for the selected subset of data. This functionality allows managers to investigate individual regions and business segments without analysing the entire dataset.
+
+# Recent Sales Activity
+
+Management reporting generated an overview of the most recent sales period.
+
+```{r}
+podsumowanie$srednia_ostatni_okres
+```
+
+During the analysed 30-day period, total sales exceeded 24.9 million, while average daily sales reached approximately 467 units.
+These values provide a useful benchmark for evaluating future business performance.
+
+# Sales Forecasting
+
+Forecasting future demand was performed using ARIMA and Prophet models.
+
+```{r}
+head(prognoza$prognoza_arima)
+```
+
+The seasonality analysis revealed recurring monthly patterns, particularly towards the end of the year when average sales increased substantially.
+
+```{r}
+print(wyniki_quito$wykresy$seasonality)
+```
+
+Such behaviour supports the inclusion of seasonal components in forecasting models.
+
+```{r}
+print(prognoza$wykres_prognoza)
+```
+
+Both forecasting approaches produced similar patterns and indicated the presence of weekly seasonality. The projected sales levels remained relatively stable throughout the forecast horizon, suggesting no evidence of immediate demand deterioration.
+The agreement between ARIMA and Prophet increases confidence in the forecasts and demonstrates the value of combining multiple forecasting approaches.
+
+# Managerial Implications
+
+The results obtained through RetailForecastR provide several practical insights for retail decision-makers.
+
+First, the substantial differences between stores suggest that best-performing locations should be analysed to identify transferable success factors.
+
+Second, the exceptional growth observed in SCHOOL AND OFFICE SUPPLIES indicates an opportunity for targeted inventory planning and marketing efforts.
+
+Third, the decline in HOME APPLIANCES should be monitored closely to determine whether the trend reflects changing customer preferences or temporary market conditions.
+
+Fourth, the strong relationship between promotional activity and sales performance suggests that promotions remain one of the most influential tools available to retail managers.
+
+Finally, forecasting results can support inventory planning, budgeting and resource allocation by providing estimates of future demand.
+
+# Conclusions
+
+The analysis revealed that retail performance is far from uniform. Significant differences were observed between stores, product categories and sales conditions. While Store 44 generated more than 1.28 million in sales, Store 32 achieved less than one ninth of that result. Category performance was equally diverse, with SCHOOL AND OFFICE SUPPLIES recording exceptional growth and HOME APPLIANCES experiencing a substantial decline.
+One of the most notable findings was the impact of promotions. Average sales during promotional periods were almost seventeen times higher than during non-promotional periods, highlighting the importance of promotional strategies in driving customer demand.
+The forecasting models indicated stable future demand patterns and confirmed the presence of recurring weekly seasonality. The consistency between ARIMA and Prophet forecasts increased confidence in the projected sales behaviour and demonstrated the usefulness of combining multiple forecasting approaches.
+
+Beyond developing an analytical tool, this project showed how raw transactional data can be transformed into practical business insights. RetailForecastR not only identifies what has happened in the past but also helps explain why it happened and what may happen next. As a result, the package provides a valuable foundation for understanding retail performance, identifying growth opportunities and planning future actions.

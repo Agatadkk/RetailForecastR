@@ -1,0 +1,32 @@
+Package: RetailForecastR
+Type: Package
+Title: Retail Sales Time Series Analysis and Forecasting
+Version: 0.1.0
+Authors@R:
+  c(
+    person("Agata", "Delibes-Kozicka", email = "agata.delibes@gmail.com", role = c("aut", "cre")),
+    person("Valentina", "Tortosa", role = "aut"),
+    person("Ala", "Sabała", role = "aut")
+    )
+Description: Package for retail sales time series analysis.
+    The package supports loading, validating and cleaning sales data,
+    calculating business metrics, creating visualisations,
+    generating management summaries and forecasting sales
+    using ARIMA and Prophet models.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+RoxygenNote: 8.0.0
+Imports:
+    dplyr,
+    tidyr,
+    ggplot2,
+    readr,
+    lubridate,
+    zoo,
+    forecast,
+    scales,
+    prophet,
+    magrittr
+Config/roxygen2/version: 8.0.0
